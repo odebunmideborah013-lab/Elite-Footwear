@@ -866,43 +866,65 @@ Please confirm my order. Thank you!`;
 
     checkoutMessage.textContent = "Submitting your order...";
 
-    try {
-      const response = await fetch(workerURL, {
+
+try {
+    const response = await fetch(workerURL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+            "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          type: "order",
-          name,
-          email,
-          phone,
-          address,
-          city,
-          cart
+            type: "order",
+            name,
+            email,
+            phone,
+            address,
+            city,
+            cart
         })
-      });
+    });
 
-      const result = await response.json();
+    const result = await response.json();
 
-      if (!response.ok || !result.success) {
+    if (!response.ok || !result.success) {
         throw new Error(result.message || "Order email failed.");
-      }
-
-      checkoutMessage.textContent =
-        "Order details submitted! Opening WhatsApp to complete your order.";
-
-    } catch (error) {
-      console.error("Email backend error:", error);
-
-      checkoutMessage.textContent =
-        "Email submission could not be confirmed. WhatsApp will still open.";
     }
 
-    window.location.href = whatsappURL;
-  });
-}
+    const verifiedTotal = Number(result.total);
 
+    if (!Number.isFinite(verifiedTotal) || verifiedTotal < 0) {
+        throw new Error("Verified order total was not returned.");
+    }
+
+    document.getElementById("payment-total").textContent =
+        `Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}`;
+
+    const paymentMessage = `Hello Elite Footwear,
+
+I have submitted an order on your website.
+
+Name: ${name}
+Phone: ${phone}
+Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}
+
+  I will send my payment receipt here after transferring. Thank you!`;
+
+    document.getElementById("payment-whatsapp").href =
+        `https://wa.me/2349136032720?text=${encodeURIComponent(paymentMessage)}`;
+
+    document.getElementById("payment-instructions").hidden = false;
+
+    checkoutMessage.textContent =
+        "Your order has been submitted! Please confirm the delivery fee before transferring. Payment is pending verification.";
+
+    checkoutForm.querySelector('[type="submit"]').disabled = true;
+
+} catch (error) {
+    console.error("Email backend error:", error);
+
+    checkoutMessage.textContent =
+        "We couldn't confirm your order submission. Please contact Elite Footwear before making payment.";
+}
 
 // // CHECKOUT TO WHATSAPP
 
