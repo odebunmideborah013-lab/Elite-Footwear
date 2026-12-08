@@ -915,7 +915,7 @@ Phone: ${phone}
 Order Reference: ${orderReference}
 Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}
 
-I will send my payment receipt here after transferring. Thank you!`;
+I will send my payment receipt here after transferring. Thank you!;
 
 document.getElementById("payment-whatsapp").href =
     `https://wa.me/2349136032720?text=${encodeURIComponent(paymentMessage)}`;
