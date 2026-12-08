@@ -897,7 +897,12 @@ try {
     }
 
     document.getElementById("payment-total").textContent =
-        `Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}`;
+    `Order Reference: ${orderReference}\nProduct subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}`;
+        const orderReference = result.orderReference;
+
+if (typeof orderReference !== "string" || !/^EF-[A-F0-9]{8}$/.test(orderReference)) {
+    throw new Error("Valid order reference was not returned.");
+}
 
     const paymentMessage = `Hello Elite Footwear,
 
@@ -911,6 +916,7 @@ Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}
 
     document.getElementById("payment-whatsapp").href =
         `https://wa.me/2349136032720?text=${encodeURIComponent(paymentMessage)}`;
+    Order Reference: ${orderReference}
 
     document.getElementById("payment-instructions").hidden = false;
 
