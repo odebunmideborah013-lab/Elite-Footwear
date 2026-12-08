@@ -925,6 +925,8 @@ Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}
     checkoutMessage.textContent =
         "We couldn't confirm your order submission. Please contact Elite Footwear before making payment.";
 }
+        });
+}
 
 // // CHECKOUT TO WHATSAPP
 
