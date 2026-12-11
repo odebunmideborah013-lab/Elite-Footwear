@@ -886,9 +886,11 @@ try {
 
     const result = await response.json();
 
-    if (!response.ok || !result.success) {
-        throw new Error(result.message || "Order email failed.");
-    }
+if (!response.ok || !result.success) {
+    throw new Error(result.message || "Order email failed.");
+}
+
+try {
 
     const verifiedTotal = Number(result.total);
 
@@ -896,15 +898,9 @@ try {
         throw new Error("Verified order total was not returned.");
     }
 
-
-const orderReference = result.orderReference;
-
-if (typeof orderReference !== "string" || !/^EF-[A-F0-9]{8}$/.test(orderReference)) {
-    throw new Error("Valid order reference was not returned.");
-}
-
-document.getElementById("payment-total").textContent =
-    `Order Reference: ${orderReference}\nProduct subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}`;
+    
+    document.getElementById("payment-total").textContent =
+        `Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}`;
 
     const paymentMessage = `Hello Elite Footwear,
 
@@ -912,90 +908,29 @@ I have submitted an order on your website.
 
 Name: ${name}
 Phone: ${phone}
-Order Reference: ${orderReference}
 Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}
 
 I will send my payment receipt here after transferring. Thank you!`;
-document.getElementById("payment-whatsapp").href =
-    `https://wa.me/2349136032720?text=${encodeURIComponent(paymentMessage)}`;
 
-// const paymentMessage = `Hello Elite Footwear,
+    document.getElementById("payment-whatsapp").href =
+        `https://wa.me/2349136032720?text=${encodeURIComponent(paymentMessage)}`;
 
-// I have submitted an order on your website.
+    document.getElementById("payment-instructions").hidden = false;
 
-// Name: ${name}
-// Phone: ${phone}
-// Order Reference: ${orderReference}
-// Product subtotal: ₦${verifiedTotal.toLocaleString("en-NG")}
+    checkoutMessage.textContent =
+        "Your order has been submitted! Please confirm the delivery fee before transferring. Payment is pending verification.";
 
-// I will send my payment receipt here after transferring. Thank you!`;
+    checkoutForm.querySelector('[type="submit"]').disabled = true;
 
-// document.getElementById("payment-whatsapp").href =
-//     `https://wa.me/2349136032720?text=${encodeURIComponent(paymentMessage)}`;
+} catch (error) {
+    console.error("Email backend error:", error);
 
-// // CHECKOUT TO WHATSAPP
+    checkoutMessage.textContent =
+        "We couldn't confirm your order submission. Please contact Elite Footwear before making payment.";
+}
+  });
+}
 
-// const checkoutForm = document.getElementById("checkout-form");
-// const checkoutMessage = document.getElementById("checkout-message");
-
-// if (checkoutForm && checkoutMessage) {
-//   checkoutForm.addEventListener("submit", function (event) {
-//     event.preventDefault();
-
-//     if (!checkoutForm.checkValidity()) {
-//       checkoutForm.reportValidity();
-//       return;
-//     }
-
-//     const cart = JSON.parse(localStorage.getItem("eliteCart")) || [];
-
-//     if (cart.length === 0) {
-//       checkoutMessage.textContent = "Your cart is empty.";
-//       return;
-//     }
-
-//     const name = document.getElementById("customer-name").value.trim();
-//     const email = document.getElementById("customer-email").value.trim();
-//     const phone = document.getElementById("customer-phone").value.trim();
-//     const address = document.getElementById("customer-address").value.trim();
-//     const city = document.getElementById("customer-city").value.trim();
-
-//     let total = 0;
-
-//     const orderDetails = cart.map(item => {
-//       const itemTotal = Number(item.price) * Number(item.quantity);
-//       total += itemTotal;
-
-//       return `${item.name}
-// Size: ${item.size}
-// Colour: ${item.colour}
-// Quantity: ${item.quantity}
-// Price: ₦${itemTotal.toLocaleString("en-NG")}`;
-//     }).join("\n\n");
-
-//     const message = `Hello Elite Footwear, I would like to place an order.
-
-// CUSTOMER DETAILS
-// Name: ${name}
-// Email: ${email}
-// Phone: ${phone}
-// Delivery address: ${address}
-// City: ${city}
-
-// ORDER DETAILS
-// ${orderDetails}
-
-// TOTAL: ₦${total.toLocaleString("en-NG")}
-
-// Please confirm my order. Thank you!`;
-
-//     const whatsappNumber = "2349136032720";
-//     const whatsappURL =
-//       `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-//     window.location.href = whatsappURL;
-//   });
-// }
 
 // CONTACT FORM - WHATSAPP
 
