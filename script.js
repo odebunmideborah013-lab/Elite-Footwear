@@ -741,8 +741,6 @@ if (cartItemsContainer) {
   renderCart();
 }
 
-
-
 function updateCartCount() {
   const countElement = document.getElementById("cart-count");
 
@@ -890,8 +888,6 @@ if (!response.ok || !result.success) {
     throw new Error(result.message || "Order email failed.");
 }
 
-try {
-
     const verifiedTotal = Number(result.total);
 
     if (!Number.isFinite(verifiedTotal) || verifiedTotal < 0) {
@@ -930,7 +926,6 @@ I will send my payment receipt here after transferring. Thank you!`;
 }
   });
 }
-
 
 // CONTACT FORM - WHATSAPP
 
